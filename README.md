@@ -1,1 +1,1 @@
-# Projet-StageLog-Lourd
+# Projet StageLog Application Lourd
