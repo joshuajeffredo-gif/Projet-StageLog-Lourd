@@ -1,8 +1,6 @@
-# app_auth
+# Projet StageLog Application Lourd
 
-A new Flutter project.
-
-## Getting Started
+## Présentation et utilisation de la page Authentification
 
 This project is a starting point for a Flutter application.
 
