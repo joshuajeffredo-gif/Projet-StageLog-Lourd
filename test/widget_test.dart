@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Soumet le formulaire au clavier ou au bouton avec une API simulée.
 Future<void> soumettreConnexion(
   WidgetTester tester,
   MockClient client, {
@@ -18,6 +19,7 @@ Future<void> soumettreConnexion(
       home: LoginPage(apiService: ApiService(client: client)),
     ),
   );
+  // Les espaces permettent de vérifier le traitement de chaque champ.
   await tester.enterText(find.byType(TextField).first, ' tuteur@stagelog.fr ');
   await tester.enterText(find.byType(TextField).last, ' mot de passe ');
   if (avecClavier) {
@@ -25,11 +27,14 @@ Future<void> soumettreConnexion(
   } else {
     await tester.tap(find.text('Se connecter'));
   }
+  // Attend la réponse simulée et la fin des animations de l’interface.
   await tester.pumpAndSettle();
 }
 
+/// Vérifie les parcours de connexion StageLog du formulaire jusqu’au résultat.
 void main() {
   testWidgets('affiche le rôle reçu de l’API sur l’accueil', (tester) async {
+    // Contrôle la requête envoyée avant de simuler la réponse d’un compte valide.
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/login.php');
@@ -52,6 +57,7 @@ void main() {
 
     await soumettreConnexion(tester, client);
 
+    // Le refus laisse le formulaire affiché et bloque l’accès à l’accueil.
     expect(find.text('Identifiants incorrects.'), findsOneWidget);
     expect(find.byType(HomePage), findsNothing);
   });
@@ -63,6 +69,7 @@ void main() {
 
     await soumettreConnexion(tester, client);
 
+    // Après l’erreur, le bouton redevient disponible pour un nouvel essai.
     expect(find.text('Service de connexion indisponible.'), findsOneWidget);
     expect(find.text('Se connecter'), findsOneWidget);
   });

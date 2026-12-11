@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../api_service.dart';
 import 'home.dart';
 
+/// Formulaire de connexion qui ouvre l’accueil quand l’API accepte le compte.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, this.apiService = const ApiService()});
 
+  /// Service de connexion que les tests peuvent remplacer lors de la création.
   final ApiService apiService;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
+/// Conserve la saisie et l’état quand Flutter reconstruit le formulaire.
 class _LoginPageState extends State<LoginPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -19,9 +22,12 @@ class _LoginPageState extends State<LoginPage> {
   bool masquerMotDePasse = true;
   bool connexionEnCours = false;
 
+  /// Valide le formulaire, appelle l’API et affiche le résultat à l’utilisateur.
   Future<void> connexion() async {
+    // Le clavier peut soumettre le formulaire même quand le bouton est désactivé.
     if (connexionEnCours) return;
 
+    // Retire les espaces autour de l’e-mail et conserve le mot de passe saisi.
     final email = emailController.text.trim();
     final password = passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -29,9 +35,11 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
+    // L’état désactive le bouton et affiche la progression pendant la requête.
     setState(() => connexionEnCours = true);
     try {
       final role = await widget.apiService.connecter(email, password);
+      // L’écran peut avoir été retiré pendant l’attente de la réponse.
       if (!mounted) return;
 
       if (role == null) {
@@ -39,6 +47,7 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
+      // Efface le mot de passe et retire le formulaire de l’historique.
       passwordController.clear();
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => HomePage(role: role)),
@@ -46,10 +55,12 @@ class _LoginPageState extends State<LoginPage> {
     } on Exception {
       if (mounted) afficherErreur('Service de connexion indisponible.');
     } finally {
+      // Réactive le bouton si le formulaire est encore affiché.
       if (mounted) setState(() => connexionEnCours = false);
     }
   }
 
+  /// Affiche le dernier message d’erreur dans une barre temporaire.
   void afficherErreur(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -60,6 +71,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    // Libère les contrôleurs quand Flutter retire le formulaire.
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
@@ -69,6 +81,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
+        // Garde les champs accessibles quand le clavier réduit la hauteur.
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
           child: Column(
@@ -87,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 30),
 
-              // Champ email
+              // Affiche le clavier adapté à la saisie d’une adresse e-mail.
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -100,7 +113,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 20),
 
-              // Champ mot de passe
+              // Masque le mot de passe par défaut et autorise l’envoi au clavier.
               TextField(
                 controller: passwordController,
                 obscureText: masquerMotDePasse,
@@ -117,6 +130,7 @@ class _LoginPageState extends State<LoginPage> {
                           : Icons.visibility,
                     ),
                     onPressed: () {
+                      // Change la visibilité du texte saisi.
                       setState(() {
                         masquerMotDePasse = !masquerMotDePasse;
                       });
@@ -127,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 25),
 
-              // Bouton connexion
+              // Le libellé et l’état du bouton suivent la requête en cours.
               SizedBox(
                 width: double.infinity,
                 height: 50,

@@ -1,15 +1,18 @@
 <?php
 
+// Page de développement pour vérifier l’API, MariaDB et un compte StageLog.
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/http.php';
 
+// Réserve le diagnostic au serveur PHP intégré et aux adresses locales.
 $hote = $_SERVER['HTTP_HOST'] ?? '';
 if (!serveurDeDeveloppementLocal() || !preg_match('/\A(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\z/', $hote)) {
     http_response_code(404);
     exit;
 }
 
+// Le formulaire doit être envoyé depuis la même origine que cette page.
 $testCompte = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 if ($testCompte && ($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://' . $hote) {
     http_response_code(403);
@@ -18,16 +21,20 @@ if ($testCompte && ($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://' . $hote) {
 
 require_once __DIR__ . '/../src/auth.php';
 
+// Désactive le cache et l’affichage dans un cadre.
+// Le formulaire ne peut être envoyé qu’à cette origine.
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: frame-ancestors 'none'; form-action 'self'");
 
+// Prépare les résultats avant les vérifications qui dépendent de la base.
 $originesChrome = array_filter(ORIGINES_FLUTTER_LOCALES, 'accepteOrigineWeb');
 $connexion = 'À vérifier';
 $detailConnexion = 'Activez l’extension pdo_mysql dans PHP.';
 $lecture = 'En attente';
 $detailLecture = 'La connexion à la base doit réussir avant ce test.';
 
+// Vérifie le pilote et la configuration avant de tenter la connexion MariaDB.
 if (class_exists(PDO::class) && in_array('mysql', PDO::getAvailableDrivers(), true)) {
     $detailConnexion = 'Renseignez DB_PASSWORD dans le terminal qui lance PHP.';
     if (getenv('DB_PASSWORD') !== false) {
@@ -44,6 +51,7 @@ if (class_exists(PDO::class) && in_array('mysql', PDO::getAvailableDrivers(), tr
 
 if (isset($pdo)) {
     try {
+        // LIMIT 0 contrôle l’accès aux colonnes sans récupérer de compte.
         $pdo->query('SELECT email, mot_de_passe, role FROM utilisateur LIMIT 0');
         $lecture = 'OK';
         $detailLecture = 'L’API peut lire les colonnes utilisées pour la connexion.';
@@ -54,6 +62,7 @@ if (isset($pdo)) {
     }
 }
 
+// Chaque résultat fournit un titre, un statut et un détail à afficher.
 $resultats = [
     ['Serveur PHP', 'OK', 'L’API locale répond.'],
     ['Connexion à la base', $connexion, $detailConnexion],
@@ -63,6 +72,7 @@ $resultats = [
         : 'Réglez STAGELOG_WEB_ORIGIN sur http://127.0.0.1:8080 avant de relancer PHP.'],
 ];
 
+// Teste les identifiants soumis après avoir vérifié l’accès à la table.
 $resultatCompte = null;
 if ($testCompte && $lecture === 'OK') {
     $email = $_POST['email'] ?? '';
@@ -72,6 +82,7 @@ if ($testCompte && $lecture === 'OK') {
     } else {
         try {
             $verification = verifierConnexion($pdo, trim($email), $password);
+            // Traduit les statuts de l’API en messages pour le diagnostic local.
             $messages = [
                 'compte_introuvable' => 'Aucun compte ne correspond à cette adresse dans la table utilisateur.',
                 'role_non_autorise' => 'Compte trouvé. Les rôles acceptés sont ' . implode(', ', ROLES_AUTORISES) . '.',
@@ -113,7 +124,9 @@ if ($testCompte && $lecture === 'OK') {
 <body>
     <main>
         <h1>Diagnostic de connexion StageLog</h1>
-        <?php foreach ($resultats as [$nom, $statut, $detail]): ?>
+        <?php
+        // Affiche chaque résultat en échappant le texte inséré dans le HTML.
+        foreach ($resultats as [$nom, $statut, $detail]): ?>
             <article>
                 <h2>
                     <?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>
@@ -124,7 +137,9 @@ if ($testCompte && $lecture === 'OK') {
                 <p><?= htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') ?></p>
             </article>
         <?php endforeach; ?>
-        <?php if ($lecture === 'OK'): ?>
+        <?php
+        // Propose le formulaire uniquement si les colonnes sont accessibles.
+        if ($lecture === 'OK'): ?>
             <article>
                 <h2>Vérifier mon compte StageLog</h2>
                 <?php if ($resultatCompte !== null): ?>
