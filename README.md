@@ -1,4 +1,4 @@
-# StageLog — application de bureau
+# Projet StageLog Application Lourd
 
 L'écran de connexion appelle une API PHP qui vérifie le compte dans la table
 `utilisateur` de la base MariaDB `stagelog_db`. Utilisez l'adresse et le mot de
