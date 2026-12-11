@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../api_service.dart';
 import 'home.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.apiService = const ApiService()});
+
+  final ApiService apiService;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -13,27 +17,45 @@ class _LoginPageState extends State<LoginPage> {
   final passwordController = TextEditingController();
 
   bool masquerMotDePasse = true;
+  bool connexionEnCours = false;
 
-  // Fonction de connexion
-  void connexion() {
-    String email = emailController.text.trim();
-    String password = passwordController.text;
+  Future<void> connexion() async {
+    if (connexionEnCours) return;
 
-    if (email == "admin@test.fr" && password == "1234") {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HomePage(),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Identifiants incorrects"),
-          backgroundColor: Colors.red,
-        ),
-      );
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      afficherErreur('Renseignez votre e-mail et votre mot de passe.');
+      return;
     }
+
+    setState(() => connexionEnCours = true);
+    try {
+      final role = await widget.apiService.connecter(email, password);
+      if (!mounted) return;
+
+      if (role == null) {
+        afficherErreur('Identifiants incorrects.');
+        return;
+      }
+
+      passwordController.clear();
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => HomePage(role: role)),
+      );
+    } on Exception {
+      if (mounted) afficherErreur('Service de connexion indisponible.');
+    } finally {
+      if (mounted) setState(() => connexionEnCours = false);
+    }
+  }
+
+  void afficherErreur(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
   }
 
   @override
@@ -52,25 +74,16 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.lock,
-                size: 80,
-                color: Colors.indigo,
-              ),
+              const Icon(Icons.lock, size: 80, color: Colors.indigo),
 
               const SizedBox(height: 20),
 
               const Text(
                 "Connexion",
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
               ),
 
-              const Text(
-                "Connectez-vous à votre compte",
-              ),
+              const Text("Connectez-vous à votre compte"),
 
               const SizedBox(height: 30),
 
@@ -91,6 +104,8 @@ class _LoginPageState extends State<LoginPage> {
               TextField(
                 controller: passwordController,
                 obscureText: masquerMotDePasse,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => connexion(),
                 decoration: InputDecoration(
                   labelText: "Mot de passe",
                   prefixIcon: const Icon(Icons.lock),
@@ -103,8 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     onPressed: () {
                       setState(() {
-                        masquerMotDePasse =
-                            !masquerMotDePasse;
+                        masquerMotDePasse = !masquerMotDePasse;
                       });
                     },
                   ),
@@ -118,12 +132,14 @@ class _LoginPageState extends State<LoginPage> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: connexion,
+                  onPressed: connexionEnCours ? null : connexion,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.indigo,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text("Se connecter"),
+                  child: Text(
+                    connexionEnCours ? 'Connexion en cours…' : 'Se connecter',
+                  ),
                 ),
               ),
             ],
