@@ -128,6 +128,10 @@ WHERE email = ?;
 
 * **Table impactée :** `stage`, `utilisateur`, `entreprise`, `mission`, `competence`, `mobiliser` (`SELECT`)
 * **Requête SQL :**
+![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_1.png)
+![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_2.png)
+![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_3.png)
+
 ```sql
 -- 1. Informations du stage, de l'étudiant et de l'entreprise
 SELECT utilisateur.nom, utilisateur.prenom, entreprise.nom_entreprise, entreprise.adresse,
