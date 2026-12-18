@@ -9,7 +9,7 @@ dans MariaDB. Après la connexion, l'écran d'accueil affiche le rôle du compte
 - PHP avec l'extension `pdo_mysql` et PowerShell 7 pour les commandes ci-dessous.
 - Une base MariaDB StageLog existante. Le compte SQL de l'API doit pouvoir lire
   les colonnes `email`, `mot_de_passe` et `role` de la table `utilisateur`.
-- Pour exécuter l'application sous Windows, installez la charge de travail
+- Pour développer et compiler sous Windows, installez la charge de travail
   **Développement Desktop en C++** dans Visual Studio Installer et vérifiez la
   configuration avec `flutter doctor`.
   [Configuration Windows de Flutter](https://docs.flutter.dev/platform-integration/windows/setup)
@@ -102,6 +102,34 @@ flutter run -d windows --dart-define=STAGELOG_LOGIN_URL=https://stagelog.exemple
 
 Pour un client web déployé, configurez aussi `STAGELOG_WEB_ORIGIN` côté PHP
 avec l'origine du site Flutter, par exemple `https://app.stagelog.exemple.fr`.
+
+## Compiler l'application Windows
+
+Depuis la racine du dépôt, lancez `flutter build windows` pour conserver
+l'adresse de l'API locale. Pour utiliser l'API sur la VM, remplacez l'adresse
+d'exemple ci-dessous par l'URL HTTPS complète de la route de connexion. Cette
+URL doit être accessible depuis le poste qui exécutera StageLog.
+
+```powershell
+flutter build windows --dart-define=STAGELOG_LOGIN_URL=https://stagelog.exemple.fr/login.php
+```
+
+L'adresse est intégrée à la compilation. Pour en changer, recompilez
+l'application avec la nouvelle URL.
+
+Sur Windows x64, l'exécutable est généré dans
+`build/windows/x64/runner/Release/app_auth.exe`. Pour déplacer ou distribuer
+l'application, copiez le dossier `Release` complet avec ses DLL et ses données.
+
+### Erreur `Unable to find suitable Visual Studio toolchain`
+
+1. Ouvrez **Visual Studio Installer** et cliquez sur **Modifier** à côté de
+   votre installation de Visual Studio.
+2. Installez la charge de travail **Développement Desktop en C++** avec ses
+   composants recommandés, notamment MSVC, les outils CMake et le SDK Windows.
+3. Si l'installateur le demande, redémarrez Windows. Exécutez `flutter doctor -v`
+   pour vérifier la section **Visual Studio - develop Windows apps**, puis
+   relancez la compilation.
 
 ## Documentation du projet
 

@@ -12,7 +12,7 @@ function connecterBase(): PDO
     $host = getenv('DB_HOST') ?: 'localhost';
     $port = getenv('DB_PORT') ?: '3306';
     $database = getenv('DB_NAME') ?: 'stagelog_db';
-    $user = getenv('DB_USER') ?: 'stagelog_app';
+    $user = getenv('DB_USER') ?: 'sio';
     // Le mot de passe du compte MariaDB est fourni par l’environnement.
     $password = getenv('DB_PASSWORD');
     if ($password === false) {
