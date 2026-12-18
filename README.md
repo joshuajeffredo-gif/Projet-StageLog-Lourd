@@ -126,12 +126,12 @@ WHERE email = ?;
 
 ### <a id="traitement-1"></a>7.2 Traitement 1 : Générer le bilan complet pour le jury (PDF)
 
-* **Table impactée :** `stage`, `utilisateur`, `entreprise`, `mission`, `competence`, `mobiliser` (`SELECT`)
-* **Requête SQL :**
 ![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_1.png)
 ![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_2.png)
 ![Page application Traitement 1](./Partie_Flutter_Synthese-&-Exports/Page_stagelog_mobile_3.png)
 
+* **Table impactée :** `stage`, `utilisateur`, `entreprise`, `mission`, `competence`, `mobiliser` (`SELECT`)
+* **Requête SQL :**
 ```sql
 -- 1. Informations du stage, de l'étudiant et de l'entreprise
 SELECT utilisateur.nom, utilisateur.prenom, entreprise.nom_entreprise, entreprise.adresse,
